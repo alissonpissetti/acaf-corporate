@@ -1,3 +1,26 @@
+.su-company-readonly {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1.25rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--line);
+  background: rgb(255 255 255 / 6%);
+  font-size: 0.875rem;
+}
+
+.su-company-readonly dt {
+  margin: 0;
+  color: var(--text-muted, #8b8ba3);
+  font-weight: 500;
+}
+
+.su-company-readonly dd {
+  margin: 0;
+  font-weight: 600;
+}
+
 /* Cadastro de empresa — painel roxo de marca fixo + formulário em etapas */
 
 .login-shell.su-shell {

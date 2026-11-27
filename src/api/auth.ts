@@ -151,6 +151,120 @@ export async function corporateResetPasswordWithOtp(
   return res.json() as Promise<{ ok: boolean; message?: string }>;
 }
 
+export type CorporateManagerOnboardingPreview = {
+  companyId: string;
+  companyName: string;
+  legalName: string;
+  cnpjMasked: string | null;
+  expiresAt: string;
+  suggestedEmail: string | null;
+};
+
+export type CorporateOnboardingRecoveryChannel = 'email' | 'sms';
+
+export type CorporateOnboardingCnpjContactCorrection = {
+  name: string;
+  email: string;
+  mobilePhone: string;
+};
+
+export type CorporateOnboardingCnpjRequestResult = {
+  ok: true;
+  status:
+    | 'confirm_contact'
+    | 'invite_ready'
+    | 'cnpj_not_found'
+    | 'check_email'
+    | 'check_sms'
+    | 'already_configured';
+  message: string;
+  token?: string;
+  expiresAt?: string;
+  channels?: CorporateOnboardingRecoveryChannel[];
+  companyName?: string | null;
+  maskedEmail?: string | null;
+  maskedPhone?: string | null;
+  contactName?: string | null;
+  cooldownSeconds?: number;
+  codeTtlSeconds?: number;
+};
+
+export type CorporateOnboardingCnpjVerifyResult =
+  | { status: 'ok'; token: string; expiresAt: string }
+  | { status: 'already_configured'; message: string };
+
+export async function requestCorporateManagerOnboardingCnpjRecovery(
+  cnpj: string,
+  channel?: CorporateOnboardingRecoveryChannel,
+  contactCorrection?: CorporateOnboardingCnpjContactCorrection,
+): Promise<CorporateOnboardingCnpjRequestResult> {
+  const body: {
+    cnpj: string;
+    channel?: CorporateOnboardingRecoveryChannel;
+    contactCorrection?: CorporateOnboardingCnpjContactCorrection;
+  } = { cnpj };
+  if (channel) body.channel = channel;
+  if (contactCorrection) body.contactCorrection = contactCorrection;
+  const res = await fetch(apiUrl('/api/corporate/auth/onboarding/recover/request'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Não foi possível enviar o código.'));
+  }
+  return res.json() as Promise<CorporateOnboardingCnpjRequestResult>;
+}
+
+export async function verifyCorporateManagerOnboardingCnpjRecovery(
+  cnpj: string,
+  code: string,
+): Promise<CorporateOnboardingCnpjVerifyResult> {
+  const res = await fetch(apiUrl('/api/corporate/auth/onboarding/recover/verify'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cnpj, code }),
+  });
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Código inválido ou expirado.'));
+  }
+  return res.json() as Promise<CorporateOnboardingCnpjVerifyResult>;
+}
+
+export async function fetchCorporateManagerOnboardingPreview(
+  token: string,
+): Promise<CorporateManagerOnboardingPreview> {
+  const res = await fetch(apiUrl(`/api/corporate/auth/onboarding/${encodeURIComponent(token)}/preview`));
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Convite inválido ou expirado.'));
+  }
+  return res.json() as Promise<CorporateManagerOnboardingPreview>;
+}
+
+export async function completeCorporateManagerOnboarding(
+  token: string,
+  body: {
+    name: string;
+    email: string;
+    cpf: string;
+    mobilePhone: string;
+    password: string;
+  },
+): Promise<{ ok: boolean; message: string }> {
+  const res = await fetch(
+    apiUrl(`/api/corporate/auth/onboarding/${encodeURIComponent(token)}/complete`),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+  );
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Não foi possível concluir o cadastro.'));
+  }
+  return res.json() as Promise<{ ok: boolean; message: string }>;
+}
+
 export async function corporateSignup(body: {
   legalName: string;
   tradeName?: string;

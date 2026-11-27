@@ -1,0 +1,248 @@
+/* Gestor — convite /onboarding/:token e recuperação por CNPJ */
+
+.corp-onb-company-card {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.125rem;
+  border-radius: var(--radius, 1rem);
+  border: 1px solid color-mix(in srgb, var(--movly-purple, #2a1b57) 14%, var(--border));
+  background: color-mix(in srgb, var(--movly-purple, #2a1b57) 5%, var(--surface));
+}
+
+.corp-onb-company-kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.corp-onb-company-name {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.corp-onb-company-meta {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.corp-onb-company-meta div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+}
+
+.corp-onb-company-meta dt {
+  margin: 0;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.corp-onb-company-meta dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.corp-onb-form-section {
+  margin: 0;
+}
+
+.corp-onb-form-section .login-form-error {
+  margin: 0 0 12px;
+}
+
+.corp-onb-form-section .login-submit {
+  margin-top: 4px;
+}
+
+.corp-onb-shell .su-main {
+  padding: clamp(24px, 4vw, 40px) clamp(20px, 4vw, 32px) 48px;
+}
+
+.corp-onb-shell .su-card {
+  max-width: 560px;
+}
+
+.corp-onb-shell .login-panel-foot {
+  margin-top: 24px;
+}
+
+/* Passo concluído (ex.: Convite validado) — cor sólida, não translúcida */
+.corp-onb-shell .corp-onb-journey li.is-done::before {
+  background: #fff;
+  border-color: #fff;
+  color: var(--movly-purple-deep, #1a1238);
+}
+
+.corp-onb-shell--simple .corp-onb-main {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: clamp(24px, 5vw, 48px) 16px;
+  background: var(--surface-muted, #eef1f8);
+}
+
+.corp-onb-shell--simple .corp-onb-main .login-panel-inner {
+  max-width: 420px;
+  width: 100%;
+  padding: 2rem 1.75rem;
+  border-radius: var(--radius-lg, 1rem);
+  background: var(--surface);
+  box-shadow: 0 16px 40px rgba(23, 20, 43, 0.08);
+}
+
+@media (max-width: 960px) {
+  .corp-onb-shell.su-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    width: 100%;
+    background: var(--surface);
+  }
+
+  /* Hero roxo full-bleed (sobrepõe margens do cadastro em su-shell) */
+  .corp-onb-shell.login-shell.su-shell .corp-auth-brand.su-brand {
+    position: relative;
+    top: 0;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    gap: 14px;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 18px
+      max(16px, env(safe-area-inset-left, 0px));
+    box-sizing: border-box;
+  }
+
+  .corp-onb-shell .su-brand-logo.brand-logo {
+    width: 120px;
+    height: auto;
+  }
+
+  .corp-onb-shell .su-brand-title {
+    display: block;
+    margin: 0;
+    font-size: clamp(1.125rem, 4.2vw, 1.35rem);
+    line-height: 1.25;
+  }
+
+  .corp-onb-shell .su-brand-text {
+    display: block;
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .corp-onb-shell .su-brand-foot {
+    display: none;
+  }
+
+  /* Passos horizontais no hero */
+  .corp-onb-shell .corp-onb-journey {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    margin: 6px 0 0;
+    padding-top: 2px;
+  }
+
+  /* Linha no eixo das bolinhas; bolinhas ficam por cima (z-index) */
+  .corp-onb-shell .corp-onb-journey::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    top: 13px;
+    left: calc(100% / 6);
+    width: calc(100% * 2 / 3);
+    height: 2px;
+    margin-top: -1px;
+    background: rgba(255, 255, 255, 0.28);
+    border-radius: 1px;
+    pointer-events: none;
+  }
+
+  .corp-onb-shell .corp-onb-journey li {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    text-align: center;
+    counter-increment: journey;
+  }
+
+  .corp-onb-shell .corp-onb-journey li::before {
+    position: relative;
+    z-index: 1;
+    width: 26px;
+    height: 26px;
+    margin: 0 auto;
+    font-size: 0.75rem;
+    background: var(--movly-purple-deep, #1a1238);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 0 3px var(--movly-purple, #2a1b57);
+  }
+
+  .corp-onb-shell .corp-onb-journey li::after {
+    display: none;
+  }
+
+  .corp-onb-shell .corp-onb-journey li.is-current::before {
+    background: var(--movly-lime);
+    border-color: var(--movly-lime);
+    color: var(--movly-purple-deep);
+  }
+
+  .corp-onb-shell .corp-onb-journey strong {
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    color: #fff;
+  }
+
+  .corp-onb-shell .corp-onb-journey span {
+    display: none;
+  }
+
+  .corp-onb-shell .su-main {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    padding: 20px max(16px, env(safe-area-inset-right, 0px))
+      calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+
+  .corp-onb-shell .su-card {
+    width: 100%;
+    max-width: none;
+  }
+
+  .corp-onb-shell .su-top .brand-logo {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .corp-onb-shell .corp-onb-journey strong {
+    font-size: 0.5625rem;
+  }
+}

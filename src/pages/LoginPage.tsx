@@ -257,20 +257,13 @@ export function LoginPage() {
                 />
               </div>
 
-              <div className="login-links">
+              <div className="login-field-helper">
                 <button
                   type="button"
-                  className="login-link"
+                  className="login-link login-link--inline"
                   onClick={() => switchMode(MODES.FORGOT)}
                 >
                   Esqueci minha senha
-                </button>
-                <button
-                  type="button"
-                  className="login-link"
-                  onClick={() => switchMode(MODES.TOKEN)}
-                >
-                  Entrar com código no celular
                 </button>
               </div>
 
@@ -281,6 +274,31 @@ export function LoginPage() {
               >
                 {busy || loading ? 'Entrando…' : 'Entrar'}
               </button>
+
+              <nav className="login-access-options" aria-label="Outras formas de acesso">
+                <button
+                  type="button"
+                  className="login-access-option"
+                  onClick={() => switchMode(MODES.TOKEN)}
+                >
+                  <span className="login-access-option__copy">
+                    <span className="login-access-option__title">Entrar com código no celular</span>
+                    <span className="login-access-option__hint">SMS com 6 dígitos</span>
+                  </span>
+                  <span className="login-access-option__chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </button>
+                <Link to="/onboarding" className="login-access-option login-access-option--accent">
+                  <span className="login-access-option__copy">
+                    <span className="login-access-option__title">Primeiro acesso</span>
+                    <span className="login-access-option__hint">Recuperar convite pelo CNPJ</span>
+                  </span>
+                  <span className="login-access-option__chevron" aria-hidden="true">
+                    ›
+                  </span>
+                </Link>
+              </nav>
             </form>
           ) : null}
 
