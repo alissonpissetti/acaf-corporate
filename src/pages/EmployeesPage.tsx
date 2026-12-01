@@ -5,6 +5,7 @@ import {
   checkInTypeLabel,
   employeeBillingShortLabel,
   employeeStatusLabel,
+  formatBrl,
   formatMonthKey,
   getEmployeeOnboardingShare,
   getEmployeesUsageReport,
@@ -618,6 +619,9 @@ export function EmployeesPage() {
       'Nome',
       'E-mail',
       'Status',
+      'Cobrado na fatura',
+      'Valor benefício',
+      'Motivo se não cobrado',
       'Dias check-in plano (mês)',
       'Dias diárias (mês)',
       'Plano',
@@ -628,6 +632,9 @@ export function EmployeesPage() {
       r.name.replace(/"/g, '""'),
       r.email.replace(/"/g, '""'),
       employeeStatusLabel(r.status),
+      r.includedInMonthlyInvoice ? 'Sim' : 'Não',
+      r.includedInMonthlyInvoice ? formatBrl(r.invoiceLineAmount) : '',
+      (r.invoiceExclusionReason ?? '').replace(/"/g, '""'),
       String(r.memberCheckInDaysInMonth),
       String(r.dailyPassVisitDaysInMonth),
       (r.subscriptionPlanName ?? '').replace(/"/g, '""'),
@@ -875,11 +882,11 @@ export function EmployeesPage() {
                   <p className="muted" style={{ marginBottom: 16, fontSize: '0.9rem' }}>
                     <strong>{formatMonthKey(reportData.monthKey)}</strong>
                     {' · '}
-                    {reportData.totals.employees} colaborador(es) · soma dos dias-distintos com
-                    check-in de plano (todos):{' '}
-                    <strong>{reportData.totals.memberCheckInDaysInMonth}</strong>
-                    {' · '}
-                    soma dos dias-distintos diárias (todos):{' '}
+                    {reportData.totals.employees} colaborador(es) ·{' '}
+                    <strong>{reportData.invoiceBilling.billedEmployeeCount}</strong> na fatura (
+                    {formatBrl(reportData.invoiceBilling.invoiceTotalAmount)}) · benefício{' '}
+                    {formatBrl(reportData.invoiceBilling.unitAmount)}/ativo · soma dias plano:{' '}
+                    <strong>{reportData.totals.memberCheckInDaysInMonth}</strong> · diárias:{' '}
                     <strong>{reportData.totals.dailyPassVisitDaysInMonth}</strong>
                   </p>
 
@@ -913,7 +920,7 @@ export function EmployeesPage() {
                     </>
                   ) : null}
 
-                  <h3 className="emp-profile-section-title">Por colaborador</h3>
+                  <h3 className="emp-profile-section-title">Por colaborador — cobrança e uso</h3>
                   <div className="table-wrap">
                     <table className="data-table">
                       <thead>
@@ -921,6 +928,9 @@ export function EmployeesPage() {
                           <th>Nome</th>
                           <th>E-mail</th>
                           <th>Status</th>
+                          <th>Na fatura</th>
+                          <th>Valor</th>
+                          <th>Se não cobrado</th>
                           <th>Dias (check-in plano)</th>
                           <th>Dias diárias</th>
                           <th>Plano</th>
@@ -936,6 +946,19 @@ export function EmployeesPage() {
                               <span className={statusBadgeClass(r.status)}>
                                 {employeeStatusLabel(r.status)}
                               </span>
+                            </td>
+                            <td>
+                              <span
+                                className={
+                                  r.includedInMonthlyInvoice ? 'badge badge-success' : 'badge badge-muted'
+                                }
+                              >
+                                {r.includedInMonthlyInvoice ? 'Sim' : 'Não'}
+                              </span>
+                            </td>
+                            <td>{r.includedInMonthlyInvoice ? formatBrl(r.invoiceLineAmount) : '—'}</td>
+                            <td style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                              {r.invoiceExclusionReason ?? '—'}
                             </td>
                             <td>{r.memberCheckInDaysInMonth}</td>
                             <td>{r.dailyPassVisitDaysInMonth}</td>

@@ -12,6 +12,7 @@ import { InvoicesPage } from './pages/InvoicesPage';
 import { SupportTicketsPage } from './pages/SupportTicketsPage';
 import { ActivatePage } from './pages/ActivatePage';
 import { CorporateManagerOnboardingPage } from './pages/CorporateManagerOnboardingPage';
+import { InvoiceCheckoutPage } from './pages/InvoiceCheckoutPage';
 
 function CorporateSupportShell({ children }: { children: React.ReactNode }) {
   const { company } = useCorporate();
@@ -59,6 +60,7 @@ export default function App() {
       <Route path="/onboarding" element={<CorporateManagerOnboardingPage />} />
       <Route path="/onboarding/:token" element={<CorporateManagerOnboardingPage />} />
       <Route path="/ativar" element={<ActivatePage />} />
+      <Route path="/pagar/:token" element={<InvoiceCheckoutPage />} />
       <Route
         path="/"
         element={

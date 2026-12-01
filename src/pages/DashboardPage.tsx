@@ -113,7 +113,7 @@ export function DashboardPage() {
           </div>
           <div className="panel-body">
             <p>
-              {stats.currentInvoice.activeEmployees} colaborador(es) ativo(s) ×{' '}
+              {stats.currentInvoice.activeEmployees} colaborador(es) cobrado(s) ×{' '}
               {formatBrl(stats.currentInvoice.unitAmount)} ={' '}
               <strong>{formatBrl(stats.currentInvoice.totalAmount)}</strong>
             </p>

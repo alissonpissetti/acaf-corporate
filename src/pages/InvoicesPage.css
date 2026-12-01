@@ -1,0 +1,331 @@
+.portal-invoices-page .invoices-layout {
+  display: none;
+}
+
+.invoice-month-rail {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.15rem 0.1rem 0.85rem;
+  margin-bottom: 0.25rem;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.invoice-month-chip {
+  flex: 0 0 auto;
+  min-width: 6.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem 0.55rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.invoice-month-chip:hover {
+  border-color: var(--accent-border);
+  background: var(--surface-muted);
+}
+
+.invoice-month-chip.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--accent-soft);
+}
+
+.invoice-month-chip.is-current:not(.is-selected) {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.invoice-month-chip__month {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.invoice-month-chip__year {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.invoice-month-chip__amount {
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.invoice-month-chip__status {
+  margin-top: 0.2rem;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.4rem;
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  background: var(--surface-muted);
+}
+
+.invoice-month-chip__status--closed,
+.invoice-month-chip.is-closed .invoice-month-chip__status {
+  color: #166534;
+  background: #ecfdf3;
+}
+
+.invoice-month-chip.is-open .invoice-month-chip__status:not(.invoice-month-chip__status--closed) {
+  color: #92400e;
+  background: #fffbeb;
+}
+
+.portal-invoice-detail {
+  width: 100%;
+}
+
+.portal-invoice-detail--paid .portal-invoice-detail__head {
+  background: linear-gradient(135deg, #ecfdf3 0%, var(--surface) 55%);
+}
+
+.portal-invoice-detail__head {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+
+.portal-invoice-detail__titles h2 {
+  margin: 0.15rem 0 0;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+}
+
+.portal-invoice-detail__eyebrow {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.portal-invoice-detail__subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--foreground-secondary);
+  line-height: 1.4;
+}
+
+.portal-invoice-detail__open-hint {
+  margin: 0.5rem 0 0;
+  max-width: 42rem;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.portal-invoice-detail__amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+  margin-left: auto;
+}
+
+.portal-invoice-detail__amount-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.portal-invoice-detail__amount-value {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+@media (max-width: 560px) {
+  .portal-invoice-detail__amount {
+    align-items: flex-start;
+    margin-left: 0;
+    width: 100%;
+  }
+}
+
+.portal-invoice-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+
+@media (min-width: 720px) {
+  .portal-invoice-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.portal-invoice-kpis div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.portal-invoice-kpis dt {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.portal-invoice-kpis dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.portal-invoice-detail__usage .invoice-checkout-summary {
+  margin: 0;
+  padding: 1.25rem;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.portal-invoice-detail__foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  border-top: none;
+}
+
+.portal-invoice-detail__formula {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.portal-invoice-detail__foot .btn {
+  text-decoration: none;
+}
+
+/* Extrato: reuso mínimo dos estilos do checkout (sem importar a página inteira) */
+.portal-invoice-detail__usage .invoice-checkout-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.875rem;
+}
+
+.portal-invoice-detail__usage .invoice-checkout-summary-head .invoice-checkout-section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.portal-invoice-detail__usage .invoice-checkout-summary-toggle {
+  flex-shrink: 0;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-strong);
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.portal-invoice-detail__usage .invoice-checkout-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.625rem;
+}
+
+.portal-invoice-detail__usage .invoice-checkout-lines li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+
+.portal-invoice-detail__usage .invoice-checkout-lines__total {
+  margin-top: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.portal-invoice-detail__usage .invoice-checkout-usage-detail {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.portal-invoice-detail__usage .invoice-checkout-employee-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: min(50vh, 22rem);
+  overflow-y: auto;
+}
+
+.portal-invoice-detail__usage .invoice-checkout-employee-item {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.portal-invoice-detail__usage .invoice-checkout-employee-trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.35rem;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.portal-invoice-detail__usage .invoice-checkout-badge--billed {
+  display: inline-flex;
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #166534;
+  background: #ecfdf3;
+  border: 1px solid #bbf7d0;
+}
+
+.portal-invoice-detail__usage .invoice-checkout-error {
+  color: #c0392b;
+  font-size: 0.875rem;
+}

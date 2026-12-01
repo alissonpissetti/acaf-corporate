@@ -1,0 +1,363 @@
+.corp-payment-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.corp-payment-panel__head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.corp-payment-panel__lead {
+  margin: 0.35rem 0 0;
+  max-width: 40rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.corp-payment-panel__default-note {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+}
+
+.corp-payment-cards-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+@media (max-width: 1080px) {
+  .corp-payment-cards-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 780px) {
+  .corp-payment-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .corp-payment-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.corp-payment-cards-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.corp-saved-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.corp-saved-card__inner {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1.586 / 1;
+  max-height: 7.25rem;
+  padding: 0.55rem 0.65rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(135deg, #3d4463 0%, #252a3d 42%, #141824 100%);
+  color: #f4f5f8;
+  box-shadow:
+    0 8px 18px rgba(12, 14, 22, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.corp-saved-card__inner[data-brand='visa'] {
+  background: linear-gradient(135deg, #1f2860 0%, #15204a 45%, #0c1028 100%);
+}
+
+.corp-saved-card__inner[data-brand='mastercard'] {
+  background: linear-gradient(135deg, #2b2b35 0%, #1c1c24 50%, #101016 100%);
+}
+
+.corp-saved-card__inner[data-brand='amex'] {
+  background: linear-gradient(135deg, #0d4f8c 0%, #0a3a68 50%, #062848 100%);
+}
+
+.corp-saved-card__inner[data-brand='elo'] {
+  background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 55%, #050505 100%);
+}
+
+.corp-saved-card__inner[data-brand='hipercard'] {
+  background: linear-gradient(135deg, #6b1528 0%, #3d0c18 55%, #220610 100%);
+}
+
+.corp-saved-card__inner::after {
+  content: '';
+  position: absolute;
+  inset: -40% 30% auto auto;
+  width: 70%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 65%);
+  pointer-events: none;
+}
+
+.corp-saved-card.is-default .corp-saved-card__inner {
+  border-color: color-mix(in srgb, var(--accent) 55%, #3d4460);
+  box-shadow:
+    0 8px 18px rgba(15, 17, 26, 0.22),
+    0 0 0 2px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.corp-saved-card.is-expired .corp-saved-card__inner {
+  opacity: 0.72;
+  filter: grayscale(0.35);
+}
+
+.corp-saved-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-height: 1.35rem;
+}
+
+.corp-saved-card__top-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  max-width: 62%;
+}
+
+.corp-saved-card__chip {
+  width: 1.45rem;
+  height: 1rem;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #d4af65, #8b7532);
+  opacity: 0.9;
+}
+
+.corp-saved-card__brand-slot {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 2.25rem;
+  max-width: 4.5rem;
+  height: 1.25rem;
+}
+
+.corp-card-mark {
+  display: block;
+  height: 1.25rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: right center;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.35));
+}
+
+.corp-card-mark--visa {
+  height: 0.95rem;
+  max-width: 3.1rem;
+}
+
+.corp-card-mark--mastercard {
+  height: 1.4rem;
+  max-width: 2rem;
+}
+
+.corp-card-mark--amex {
+  height: 0.9rem;
+  max-width: 3.5rem;
+}
+
+.corp-card-mark--elo {
+  height: 1rem;
+  max-width: 3rem;
+}
+
+.corp-card-mark--hipercard,
+.corp-card-mark--diners,
+.corp-card-mark--discover,
+.corp-card-mark--jcb,
+.corp-card-mark--cabal,
+.corp-card-mark--aura {
+  height: 0.95rem;
+  max-width: 3.25rem;
+}
+
+.corp-card-mark--generic {
+  height: 0.9rem;
+  opacity: 0.85;
+}
+
+.corp-saved-card__number {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 0.25rem;
+  margin: 0.15rem 0 0.1rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+
+.corp-saved-card__dots {
+  opacity: 0.65;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+}
+
+.corp-saved-card__dots:nth-child(2),
+.corp-saved-card__dots:nth-child(3) {
+  display: none;
+}
+
+.corp-saved-card__last {
+  font-size: 0.8125rem;
+}
+
+.corp-saved-card__footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.35rem;
+  padding-top: 0;
+  font-size: 0.65rem;
+}
+
+.corp-saved-card__label {
+  display: block;
+  margin-bottom: 0.05rem;
+  font-size: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.55;
+}
+
+.corp-saved-card__holder {
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  max-width: 5.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.corp-saved-card__exp {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.corp-saved-card__default-tag,
+.corp-saved-card__expired-tag {
+  display: inline-block;
+  padding: 0.1rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.5rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.corp-saved-card__default-tag {
+  background: rgba(255, 255, 255, 0.14);
+  color: #e8ecff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.corp-saved-card__expired-tag {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.corp-saved-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.corp-saved-card__actions .btn-sm {
+  padding: 0.2rem 0.45rem;
+  font-size: 0.6875rem;
+}
+
+.corp-payment-panel__form {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.corp-payment-panel__form-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.corp-payment-panel__form-lead {
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.corp-payment-card-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 28rem;
+}
+
+.corp-payment-card-form__billing {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.corp-payment-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+.corp-payment-field input {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.9375rem;
+  background: var(--surface);
+}
+
+.corp-payment-card-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.corp-payment-card-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.corp-payment-card-form__error {
+  margin: 0;
+}

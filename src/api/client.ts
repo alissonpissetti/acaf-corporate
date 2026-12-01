@@ -36,6 +36,13 @@ export type EmployeesUsageReport = {
     memberCheckInDaysInMonth: number;
     dailyPassVisitDaysInMonth: number;
   };
+  invoiceBilling: {
+    unitAmount: number;
+    billedEmployeeCount: number;
+    invoiceTotalAmount: number;
+    invoiceStatus: 'open' | 'paid' | null;
+    invoiceGeneratedAt: string | null;
+  };
   rows: Array<{
     employeeId: string;
     name: string;
@@ -46,6 +53,9 @@ export type EmployeesUsageReport = {
     subscriptionPlanId?: string;
     subscriptionPlanName?: string;
     relationship: string;
+    includedInMonthlyInvoice: boolean;
+    invoiceLineAmount: number;
+    invoiceExclusionReason: string | null;
   }>;
   byPlan: Array<{
     subscriptionPlanId: string | null;
@@ -92,9 +102,179 @@ export type InvoiceDto = {
   activeEmployees: number;
   unitAmount: number;
   totalAmount: number;
-  status: string;
+  status: 'open' | 'paid' | string;
   generatedAt: string;
 };
+
+export type CorporateInvoiceDetailDto = InvoiceDto & {
+  paidAt: string | null;
+  checkoutPath: string | null;
+  receiptUrl: string | null;
+  usage: PublicInvoiceCheckoutDto['usage'];
+};
+
+export type PublicInvoiceCheckoutPayerDefaults = {
+  name: string;
+  email: string;
+  cpfCnpj: string;
+  phone: string;
+};
+
+export type PublicCheckoutUsageEmployee = {
+  employeeId: string;
+  name: string;
+  includedInMonthlyInvoice: boolean;
+  invoiceLineAmount: number;
+  memberCheckInDaysInMonth: number;
+  dailyPassVisitDaysInMonth: number;
+  subscriptionPlanName: string | null;
+  invoiceExclusionReason: string | null;
+};
+
+export type CompanyPaymentMethodDto = {
+  id: string;
+  holderName: string;
+  lastFourDigits: string;
+  brand: string | null;
+  expiryMonth: string;
+  expiryYear: string;
+  isDefault: boolean;
+  isExpired: boolean;
+  createdAt: string;
+};
+
+export type PublicInvoiceCheckoutDto = {
+  companyName: string;
+  monthKey: string;
+  monthLabel: string;
+  activeEmployees: number;
+  unitAmount: number;
+  totalAmount: number;
+  status: 'open' | 'paid';
+  paidAt: string | null;
+  generatedAt: string;
+  payerDefaults: PublicInvoiceCheckoutPayerDefaults | null;
+  savedPaymentMethods?: CompanyPaymentMethodDto[];
+  usage?: {
+    employees: PublicCheckoutUsageEmployee[];
+    employeesWithUsageInMonth: number;
+  };
+  payment: {
+    gatewayConfigured: boolean;
+    availableBillingTypes: Array<'CREDIT_CARD' | 'PIX' | 'BOLETO'>;
+    selectedBillingType: 'CREDIT_CARD' | 'PIX' | 'BOLETO' | null;
+    asaasStatus: string | null;
+    bankSlipUrl: string | null;
+    dueDate: string | null;
+    boletoIdentificationField: string | null;
+    boletoBarCode: string | null;
+    pixQrCodeImage: string | null;
+    pixCopyPaste: string | null;
+    walletPayApiSupported: boolean;
+    transactionReceiptUrl: string | null;
+    invoiceUrl: string | null;
+  };
+};
+
+export type PublicInvoiceCreditCardPayBody = {
+  holderName?: string;
+  number?: string;
+  expiryMonth?: string;
+  expiryYear?: string;
+  ccv?: string;
+  holderEmail?: string;
+  holderCpfCnpj?: string;
+  holderPhone?: string;
+  postalCode?: string;
+  addressNumber?: string;
+  saveCard?: boolean;
+  savedPaymentMethodId?: string;
+};
+
+export type SaveCompanyPaymentMethodBody = PublicInvoiceCreditCardPayBody;
+
+export async function getPublicInvoiceCheckoutEmployeeCheckIns(
+  token: string,
+  employeeId: string,
+): Promise<{
+  employeeId: string;
+  name: string;
+  monthKey: string;
+  checkIns: Array<{ id: string; validatedAt: string; unitName: string; type: string }>;
+}> {
+  const res = await fetch(
+    apiUrl(
+      `/api/corporate/public/invoice-checkout/${encodeURIComponent(token)}/employees/${encodeURIComponent(employeeId)}/check-ins`,
+    ),
+  );
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Não foi possível carregar os check-ins.'));
+  }
+  return res.json() as Promise<{
+    employeeId: string;
+    name: string;
+    monthKey: string;
+    checkIns: Array<{ id: string; validatedAt: string; unitName: string; type: string }>;
+  }>;
+}
+
+export async function getPublicInvoiceCheckout(token: string): Promise<PublicInvoiceCheckoutDto> {
+  const res = await fetch(apiUrl(`/api/corporate/public/invoice-checkout/${encodeURIComponent(token)}`));
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Não foi possível carregar a fatura.'));
+  }
+  return res.json() as Promise<PublicInvoiceCheckoutDto>;
+}
+
+export type PublicInvoiceCheckoutUsage = PublicInvoiceCheckoutDto['usage'];
+
+export async function getPublicInvoiceCheckoutUsage(token: string): Promise<PublicInvoiceCheckoutUsage> {
+  const res = await fetch(
+    apiUrl(`/api/corporate/public/invoice-checkout/${encodeURIComponent(token)}/usage`),
+  );
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Não foi possível carregar o extrato.'));
+  }
+  return res.json() as Promise<PublicInvoiceCheckoutUsage>;
+}
+
+export type CorporateCheckoutBillingType = 'CREDIT_CARD' | 'PIX' | 'BOLETO';
+
+export async function payPublicInvoiceCheckoutCreditCard(
+  token: string,
+  body: PublicInvoiceCreditCardPayBody,
+): Promise<PublicInvoiceCheckoutDto> {
+  const res = await fetch(
+    apiUrl(`/api/corporate/public/invoice-checkout/${encodeURIComponent(token)}/pay-credit-card`),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify(body),
+    },
+  );
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Não foi possível processar o cartão.'));
+  }
+  return res.json() as Promise<PublicInvoiceCheckoutDto>;
+}
+
+export async function selectPublicInvoiceCheckoutBillingType(
+  token: string,
+  billingType: CorporateCheckoutBillingType,
+): Promise<PublicInvoiceCheckoutDto> {
+  const res = await fetch(
+    apiUrl(`/api/corporate/public/invoice-checkout/${encodeURIComponent(token)}/payment-method`),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify({ billingType }),
+    },
+  );
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Não foi possível gerar a cobrança.'));
+  }
+  return res.json() as Promise<PublicInvoiceCheckoutDto>;
+}
 
 export type InvitePreview = {
   companyName: string;
@@ -313,8 +493,48 @@ export function listInvoices(): Promise<InvoiceDto[]> {
   return corporateFetch('/api/corporate/invoices');
 }
 
-export function getInvoice(monthKey: string): Promise<InvoiceDto> {
+export function listCompanyPaymentMethods(): Promise<CompanyPaymentMethodDto[]> {
+  return corporateFetch('/api/corporate/payment-methods');
+}
+
+export function addCompanyPaymentMethod(body: SaveCompanyPaymentMethodBody): Promise<CompanyPaymentMethodDto> {
+  return corporateFetch('/api/corporate/payment-methods', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+export function removeCompanyPaymentMethod(id: string): Promise<{ ok: boolean }> {
+  return corporateFetch(`/api/corporate/payment-methods/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export function setDefaultCompanyPaymentMethod(id: string): Promise<CompanyPaymentMethodDto> {
+  return corporateFetch(`/api/corporate/payment-methods/${encodeURIComponent(id)}/default`, {
+    method: 'PATCH',
+  });
+}
+
+export function getInvoice(monthKey: string): Promise<CorporateInvoiceDetailDto> {
   return corporateFetch(`/api/corporate/invoices/${encodeURIComponent(monthKey)}`);
+}
+
+export function getCorporateInvoiceUsage(
+  monthKey: string,
+): Promise<NonNullable<PublicInvoiceCheckoutDto['usage']>> {
+  return corporateFetch(`/api/corporate/invoices/${encodeURIComponent(monthKey)}/usage`);
+}
+
+export function getCorporateInvoiceEmployeeCheckIns(monthKey: string, employeeId: string) {
+  return corporateFetch<{
+    employeeId: string;
+    name: string;
+    monthKey: string;
+    checkIns: Array<{ id: string; validatedAt: string; unitName: string; type: string }>;
+  }>(
+    `/api/corporate/invoices/${encodeURIComponent(monthKey)}/employees/${encodeURIComponent(employeeId)}/check-ins`,
+  );
 }
 
 export async function getInvitePreview(token: string): Promise<InvitePreview> {
@@ -367,7 +587,7 @@ export function employeeStatusLabel(status: EmployeeDto['status']): string {
   }
 }
 
-/** Linha secundária: fatura do mês (apenas colaboradores ativos entram no valor da fatura). */
+/** Linha secundária: fatura do mês (só entra quem está ativo e usou o app no mês). */
 export function employeeBillingShortLabel(emp: EmployeeDto): string | null {
   const b = emp.billing;
   if (!b) return null;
@@ -378,7 +598,7 @@ export function employeeBillingShortLabel(emp: EmployeeDto): string | null {
     return `Fatura ${b.monthKey}: paga`;
   }
   if (b.invoiceStatus === 'open') {
-    return `Fatura ${b.monthKey}: em aberto (incluído no valor por colaborador ativo)`;
+    return `Fatura ${b.monthKey}: em aberto (cobrado só com uso no app no mês)`;
   }
   return `Fatura ${b.monthKey}: —`;
 }
