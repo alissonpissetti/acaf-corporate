@@ -7,7 +7,10 @@ import { apiHealth } from '../api/client';
 import {
   completeCorporateManagerOnboarding,
   fetchCorporateManagerOnboardingPreview,
+  getCorporateToken,
+  setCorporateSession,
 } from '../api/auth';
+import { CorporateOnboardingTermsStep } from './onboarding/CorporateOnboardingTermsStep';
 import { formatCpfInput, formatPhoneInput } from '../utils/personInput';
 import {
   isValidCpf,
@@ -20,7 +23,13 @@ import './LoginPage.css';
 import './SignupPage.css';
 import './CorporateOnboarding.css';
 
-function OnboardingBrandAside({ hasInvite }: { hasInvite: boolean }) {
+function OnboardingBrandAside({
+  hasInvite,
+  step,
+}: {
+  hasInvite: boolean;
+  step: 1 | 2 | 3;
+}) {
   return (
     <aside className="corp-auth-brand su-brand movly-grain">
       <BrandLogo height={40} variant="lime" className="su-brand-logo" />
@@ -38,17 +47,21 @@ function OnboardingBrandAside({ hasInvite }: { hasInvite: boolean }) {
 
       {hasInvite ? (
         <ol className="su-journey corp-onb-journey" aria-label="Próximos passos">
-          <li className="is-done">
+          <li className={step > 1 ? 'is-done' : 'is-current'}>
             <strong>Convite validado</strong>
             <span>Empresa reconhecida no link.</span>
           </li>
-          <li className="is-current">
+          <li className={step === 1 ? 'is-current' : step > 1 ? 'is-done' : undefined}>
             <strong>Seus dados de acesso</strong>
             <span>Nome, CPF, e-mail e senha.</span>
           </li>
-          <li>
-            <strong>Portal liberado</strong>
-            <span>Login e convite dos colaboradores.</span>
+          <li className={step === 2 ? 'is-current' : step > 2 ? 'is-done' : undefined}>
+            <strong>Contrato B2B</strong>
+            <span>Leitura e assinatura eletrônica.</span>
+          </li>
+          <li className={step === 3 ? 'is-current' : undefined}>
+            <strong>Conclusão</strong>
+            <span>Análise Movly e acesso ao portal.</span>
           </li>
         </ol>
       ) : (
@@ -133,6 +146,7 @@ export function CorporateManagerOnboardingPage() {
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState<1 | 2 | 3>(getCorporateToken() ? 2 : 1);
   const [doneMessage, setDoneMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [apiOnline, setApiOnline] = useState<boolean | null>(null);
@@ -212,7 +226,9 @@ export function CorporateManagerOnboardingPage() {
         mobilePhone: phone,
         password,
       });
+      setCorporateSession(result.accessToken, result.user, result.company);
       setDoneMessage(result.message);
+      setStep(2);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Não foi possível concluir o cadastro.');
     } finally {
@@ -258,7 +274,18 @@ export function CorporateManagerOnboardingPage() {
         </Link>
       </>
     );
-  } else if (doneMessage) {
+  } else if (preview && step === 2 && getCorporateToken()) {
+    mainContent = (
+      <>
+        <OnboardingMainTop />
+        <CorporateOnboardingTermsStep
+          onContinue={() => {
+            setStep(3);
+          }}
+        />
+      </>
+    );
+  } else if (preview && step === 3) {
     mainContent = (
       <>
         <OnboardingMainTop />
@@ -268,15 +295,18 @@ export function CorporateManagerOnboardingPage() {
               <path d="M20 6 9 17l-5-5" />
             </svg>
           </span>
-          <h1 className="su-title">Cadastro concluído</h1>
-          <p className="su-lead">{doneMessage}</p>
+          <h1 className="su-title">Onboarding concluído</h1>
+          <p className="su-lead">
+            {doneMessage ??
+              'Assinatura registrada. Sua empresa está em análise pela equipe Movly; após a aprovação você poderá acessar o portal.'}
+          </p>
           <Link to="/login" className="btn btn-primary login-submit">
             Ir para o login
           </Link>
         </section>
       </>
     );
-  } else if (preview) {
+  } else if (preview && step === 1) {
     mainContent = (
       <>
         <OnboardingMainTop />
@@ -369,7 +399,7 @@ export function CorporateManagerOnboardingPage() {
             ) : null}
 
             <button type="submit" className="btn btn-primary login-submit" disabled={busy}>
-              {busy ? 'Salvando…' : 'Concluir cadastro'}
+              {busy ? 'Salvando…' : 'Continuar para o contrato'}
             </button>
           </form>
         </section>
@@ -379,7 +409,7 @@ export function CorporateManagerOnboardingPage() {
 
   return (
     <div className="login-shell corp-auth su-shell corp-onb-shell">
-      <OnboardingBrandAside hasInvite={Boolean(token)} />
+      <OnboardingBrandAside hasInvite={Boolean(token)} step={step} />
       <main className="su-main corp-onb-main">
         <div className="su-card">{mainContent}</div>
       </main>

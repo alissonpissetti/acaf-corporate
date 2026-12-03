@@ -1,0 +1,160 @@
+.benefit-page .benefit-hero-amount {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: var(--movly-lime);
+  font-variant-numeric: tabular-nums;
+}
+
+.benefit-page .benefit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .benefit-page .benefit-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.benefit-page .benefit-callout {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.benefit-page .benefit-callout strong {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.benefit-form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.benefit-money-input {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.benefit-page .field-hint {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.benefit-vigencia-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.benefit-vigencia-legend {
+  margin: 0 0 10px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--foreground-secondary);
+}
+
+.benefit-vigencia-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .benefit-vigencia-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+.benefit-vigencia-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 14px 16px;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.benefit-vigencia-option:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--surface-muted);
+}
+
+.benefit-vigencia-option.is-selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  background: var(--accent-soft);
+}
+
+.benefit-vigencia-option:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.benefit-vigencia-option__title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.benefit-vigencia-option__meta {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.benefit-vigencia-hint {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.benefit-vigencia-hint--warn {
+  color: #9a3412;
+}
+
+.benefit-page .benefit-callout a,
+.benefit-page .benefit-vigencia-hint a {
+  font-weight: 600;
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+.benefit-form-grid .benefit-form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.benefit-page .corp-stats--benefit {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 760px) {
+  .benefit-page .corp-stats--benefit {
+    grid-template-columns: 1fr;
+  }
+}
+
+.benefit-schedule-empty {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}

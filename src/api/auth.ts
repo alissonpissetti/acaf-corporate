@@ -241,6 +241,8 @@ export async function fetchCorporateManagerOnboardingPreview(
   return res.json() as Promise<CorporateManagerOnboardingPreview>;
 }
 
+export type CorporateOnboardingCompleteResult = CorporateLoginResult & { message: string };
+
 export async function completeCorporateManagerOnboarding(
   token: string,
   body: {
@@ -249,8 +251,9 @@ export async function completeCorporateManagerOnboarding(
     cpf: string;
     mobilePhone: string;
     password: string;
+    confirmUpdateExisting?: boolean;
   },
-): Promise<{ ok: boolean; message: string }> {
+): Promise<CorporateOnboardingCompleteResult> {
   const res = await fetch(
     apiUrl(`/api/corporate/auth/onboarding/${encodeURIComponent(token)}/complete`),
     {
@@ -262,7 +265,75 @@ export async function completeCorporateManagerOnboarding(
   if (!res.ok) {
     throw new Error(await parseApiError(res, 'Não foi possível concluir o cadastro.'));
   }
-  return res.json() as Promise<{ ok: boolean; message: string }>;
+  return res.json() as Promise<CorporateOnboardingCompleteResult>;
+}
+
+export type CorporateOnboardingLegalTerms = {
+  id: string;
+  slug: string;
+  title: string;
+  contentHtml: string;
+  version: number;
+  publishedAt: string;
+  effectiveAt: string | null;
+};
+
+export type CorporateTermsAcceptanceStatus = {
+  slug: string;
+  required: boolean;
+  accepted: boolean;
+  currentVersion: number | null;
+  acceptedVersion: number | null;
+  documentId: string | null;
+};
+
+export async function fetchCorporateOnboardingRenderedLegalTerms(): Promise<CorporateOnboardingLegalTerms> {
+  const token = getCorporateToken();
+  if (!token) throw new Error('Sessão necessária para carregar o contrato.');
+  const res = await fetch(apiUrl('/api/corporate/legal-terms/onboarding/render'), {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Não foi possível carregar o contrato.'));
+  }
+  return res.json() as Promise<CorporateOnboardingLegalTerms>;
+}
+
+export type CorporateOnboardingTermsAcceptPayload = {
+  signedName: string;
+  signedDocument: string;
+  signatureImageBase64?: string | null;
+};
+
+export async function fetchCorporateOnboardingTermsAcceptance(): Promise<CorporateTermsAcceptanceStatus> {
+  const token = getCorporateToken();
+  if (!token) throw new Error('Sessão necessária.');
+  const res = await fetch(apiUrl('/api/corporate/legal-terms/onboarding/acceptance'), {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Não foi possível verificar a assinatura.'));
+  }
+  return res.json() as Promise<CorporateTermsAcceptanceStatus>;
+}
+
+export async function acceptCorporateOnboardingTerms(
+  payload: CorporateOnboardingTermsAcceptPayload,
+): Promise<CorporateTermsAcceptanceStatus> {
+  const token = getCorporateToken();
+  if (!token) throw new Error('Sessão necessária.');
+  const res = await fetch(apiUrl('/api/corporate/legal-terms/onboarding/accept'), {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    throw new Error(await parseApiError(res, 'Não foi possível registrar a assinatura.'));
+  }
+  return res.json() as Promise<CorporateTermsAcceptanceStatus>;
 }
 
 export async function corporateSignup(body: {

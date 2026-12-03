@@ -9,6 +9,7 @@ import { SignupPage } from './pages/SignupPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { EmployeesPage } from './pages/EmployeesPage';
 import { InvoicesPage } from './pages/InvoicesPage';
+import { BenefitPolicyPage } from './pages/BenefitPolicyPage';
 import { SupportTicketsPage } from './pages/SupportTicketsPage';
 import { ActivatePage } from './pages/ActivatePage';
 import { CorporateManagerOnboardingPage } from './pages/CorporateManagerOnboardingPage';
@@ -74,6 +75,7 @@ export default function App() {
         <Route index element={<DashboardPage />} />
         <Route path="colaboradores" element={<EmployeesPage />} />
         <Route path="faturas" element={<InvoicesPage />} />
+        <Route path="beneficio" element={<BenefitPolicyPage />} />
         <Route path="atendimento" element={<SupportTicketsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
