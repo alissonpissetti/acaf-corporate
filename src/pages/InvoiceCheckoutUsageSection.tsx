@@ -12,7 +12,9 @@ import {
   type PublicInvoiceCheckoutUsage,
 } from '../api/client';
 
-const emptyUsage: PublicInvoiceCheckoutUsage = { employees: [], employeesWithUsageInMonth: 0 };
+type ResolvedInvoiceUsage = NonNullable<PublicInvoiceCheckoutUsage>;
+
+const emptyUsage: ResolvedInvoiceUsage = { employees: [], employeesWithUsageInMonth: 0 };
 
 type Props = {
   /** Checkout público (`/pagar/:token`). */
@@ -48,7 +50,7 @@ export function InvoiceCheckoutUsageSection({
   billingPeriodOpen = false,
 }: Props) {
   const monthLabel = data.monthLabel ?? formatMonthKey(data.monthKey);
-  const [usage, setUsage] = useState<PublicInvoiceCheckoutUsage>(data.usage ?? emptyUsage);
+  const [usage, setUsage] = useState<ResolvedInvoiceUsage>(data.usage ?? emptyUsage);
   const [extratoOpen, setExtratoOpen] = useState(defaultExtratoOpen);
   const [usageLoading, setUsageLoading] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -75,7 +77,7 @@ export function InvoiceCheckoutUsageSection({
         const fresh = checkoutToken
           ? await getPublicInvoiceCheckoutUsage(checkoutToken)
           : await getCorporateInvoiceUsage(corporateMonthKey!);
-        if (!cancelled) setUsage(fresh);
+        if (!cancelled) setUsage(fresh ?? emptyUsage);
       } catch (e) {
         if (!cancelled) {
           setLoadError(e instanceof Error ? e.message : 'Não foi possível carregar o extrato.');

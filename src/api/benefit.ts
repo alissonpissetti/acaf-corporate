@@ -24,7 +24,7 @@ export async function fetchBenefitPolicy(): Promise<BenefitPolicySummary> {
   const res = await fetch(apiUrl('/api/corporate/benefit-policy'), {
     headers: authHeaders(),
   });
-  if (!res.ok) throw new Error(await parseApiError(res));
+  if (!res.ok) throw new Error(await parseApiError(res, 'Não foi possível carregar a política de benefício.'));
   return res.json();
 }
 
@@ -37,6 +37,6 @@ export async function createBenefitSchedule(body: {
     headers: { ...authHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error(await parseApiError(res));
+  if (!res.ok) throw new Error(await parseApiError(res, 'Não foi possível agendar o benefício.'));
   return res.json();
 }
