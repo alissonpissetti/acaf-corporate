@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BrandLogo } from '../components/BrandLogo';
 import { PasswordInput } from '../components/PasswordInput';
 import { MOVLY_DISPLAY_NAME } from '../brand/displayName';
@@ -20,6 +20,8 @@ import {
   passwordStrength,
 } from '../utils/signupValidation';
 import { CorporateOnboardingCnpjRecovery } from './onboarding/CorporateOnboardingCnpjRecovery';
+import { useCorporate } from '../corporateContext';
+import { useFlash } from '../flashContext';
 import './LoginPage.css';
 import './SignupPage.css';
 import './CorporateOnboarding.css';
@@ -29,7 +31,7 @@ function OnboardingBrandAside({
   step,
 }: {
   hasInvite: boolean;
-  step: 1 | 2 | 3;
+  step: 1 | 2;
 }) {
   return (
     <aside className="corp-auth-brand su-brand movly-grain">
@@ -56,13 +58,9 @@ function OnboardingBrandAside({
             <strong>Seus dados de acesso</strong>
             <span>Nome, CPF, e-mail e senha.</span>
           </li>
-          <li className={step === 2 ? 'is-current' : step > 2 ? 'is-done' : undefined}>
+          <li className={step === 2 ? 'is-current' : undefined}>
             <strong>Contrato B2B</strong>
-            <span>Leitura e assinatura eletrônica.</span>
-          </li>
-          <li className={step === 3 ? 'is-current' : undefined}>
-            <strong>Conclusão</strong>
-            <span>Análise Movly e acesso ao portal.</span>
+            <span>Leitura e assinatura — em seguida você entra no portal.</span>
           </li>
         </ol>
       ) : (
@@ -130,6 +128,9 @@ function CompanyInviteCard({
 }
 
 export function CorporateManagerOnboardingPage() {
+  const navigate = useNavigate();
+  const { refresh } = useCorporate();
+  const flash = useFlash();
   const { token } = useParams<{ token?: string }>();
   const [previewLoading, setPreviewLoading] = useState(Boolean(token));
   const [previewError, setPreviewError] = useState<string | null>(null);
@@ -147,8 +148,7 @@ export function CorporateManagerOnboardingPage() {
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
   const [busy, setBusy] = useState(false);
-  const [step, setStep] = useState<1 | 2 | 3>(getCorporateToken() ? 2 : 1);
-  const [doneMessage, setDoneMessage] = useState<string | null>(null);
+  const [step, setStep] = useState<1 | 2>(getCorporateToken() ? 2 : 1);
   const [formError, setFormError] = useState<string | null>(null);
   const [apiOnline, setApiOnline] = useState<boolean | null>(null);
 
@@ -199,7 +199,6 @@ export function CorporateManagerOnboardingPage() {
         confirmUpdateExisting,
       });
       setCorporateSession(result.accessToken, result.user, result.company);
-      setDoneMessage(result.message);
       setStep(2);
     } catch (err) {
       const message = err instanceof Error ? err.message : '';
@@ -252,6 +251,17 @@ export function CorporateManagerOnboardingPage() {
     void completeManagerStep(false);
   };
 
+  const enterPortalAfterOnboarding = async () => {
+    try {
+      await refresh();
+      flash.success('Bem-vindo ao portal corporativo.');
+      navigate('/', { replace: true });
+    } catch {
+      flash.info('Cadastro concluído. Entre com seu e-mail e senha.');
+      navigate('/login', { replace: true });
+    }
+  };
+
   let mainContent: ReactNode = null;
 
   if (!token) {
@@ -296,30 +306,9 @@ export function CorporateManagerOnboardingPage() {
         <OnboardingMainTop />
         <CorporateOnboardingTermsStep
           onContinue={() => {
-            setStep(3);
+            void enterPortalAfterOnboarding();
           }}
         />
-      </>
-    );
-  } else if (preview && step === 3) {
-    mainContent = (
-      <>
-        <OnboardingMainTop />
-        <section className="su-success" aria-live="polite">
-          <span className="su-success-icon" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-          </span>
-          <h1 className="su-title">Onboarding concluído</h1>
-          <p className="su-lead">
-            {doneMessage ??
-              'Assinatura registrada. Sua empresa está em análise pela equipe Movly; após a aprovação você poderá acessar o portal.'}
-          </p>
-          <Link to="/login" className="btn btn-primary login-submit">
-            Ir para o login
-          </Link>
-        </section>
       </>
     );
   } else if (preview && step === 1) {
