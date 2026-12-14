@@ -8,6 +8,7 @@ import {
   completeCorporateManagerOnboarding,
   fetchCorporateManagerOnboardingPreview,
   getCorporateToken,
+  isCorporateOnboardingReuseConfirmError,
   setCorporateSession,
 } from '../api/auth';
 import { CorporateOnboardingTermsStep } from './onboarding/CorporateOnboardingTermsStep';
@@ -183,7 +184,38 @@ export function CorporateManagerOnboardingPage() {
       .finally(() => setPreviewLoading(false));
   }, [token]);
 
-  const submit = async (ev: React.FormEvent) => {
+  const completeManagerStep = async (confirmUpdateExisting: boolean) => {
+    if (!token || !preview) return;
+
+    setBusy(true);
+    setFormError(null);
+    try {
+      const result = await completeCorporateManagerOnboarding(token, {
+        name: name.trim(),
+        email: email.trim(),
+        cpf,
+        mobilePhone: phone,
+        password,
+        confirmUpdateExisting,
+      });
+      setCorporateSession(result.accessToken, result.user, result.company);
+      setDoneMessage(result.message);
+      setStep(2);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '';
+      const duplicatePerson =
+        isCorporateOnboardingReuseConfirmError(err) || /já cadastrado/i.test(message);
+      if (!confirmUpdateExisting && duplicatePerson) {
+        await completeManagerStep(true);
+        return;
+      }
+      setFormError(message || 'Não foi possível concluir o cadastro.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submit = (ev: React.FormEvent) => {
     ev.preventDefault();
     if (!token || !preview) return;
     setFormError(null);
@@ -217,23 +249,7 @@ export function CorporateManagerOnboardingPage() {
       return;
     }
 
-    setBusy(true);
-    try {
-      const result = await completeCorporateManagerOnboarding(token, {
-        name: name.trim(),
-        email: email.trim(),
-        cpf,
-        mobilePhone: phone,
-        password,
-      });
-      setCorporateSession(result.accessToken, result.user, result.company);
-      setDoneMessage(result.message);
-      setStep(2);
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Não foi possível concluir o cadastro.');
-    } finally {
-      setBusy(false);
-    }
+    void completeManagerStep(false);
   };
 
   let mainContent: ReactNode = null;

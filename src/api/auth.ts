@@ -1,4 +1,11 @@
-import { apiUrl, parseApiError } from './http';
+import {
+  apiUrl,
+  CORPORATE_ONBOARDING_CPF_EXISTS_CODE,
+  CORPORATE_ONBOARDING_EMAIL_EXISTS_CODE,
+  CORPORATE_ONBOARDING_PHONE_EXISTS_CODE,
+  parseApiError,
+  parseApiErrorPayload,
+} from './http';
 
 const TOKEN_KEY = 'connect_corporate_token';
 const USER_KEY = 'connect_corporate_user';
@@ -243,6 +250,25 @@ export async function fetchCorporateManagerOnboardingPreview(
 
 export type CorporateOnboardingCompleteResult = CorporateLoginResult & { message: string };
 
+export class CorporateOnboardingCompleteError extends Error {
+  code?: string;
+
+  constructor(message: string, code?: string) {
+    super(message);
+    this.name = 'CorporateOnboardingCompleteError';
+    this.code = code;
+  }
+}
+
+export function isCorporateOnboardingReuseConfirmError(err: unknown): boolean {
+  if (!(err instanceof CorporateOnboardingCompleteError)) return false;
+  return (
+    err.code === CORPORATE_ONBOARDING_EMAIL_EXISTS_CODE ||
+    err.code === CORPORATE_ONBOARDING_PHONE_EXISTS_CODE ||
+    err.code === CORPORATE_ONBOARDING_CPF_EXISTS_CODE
+  );
+}
+
 export async function completeCorporateManagerOnboarding(
   token: string,
   body: {
@@ -263,7 +289,8 @@ export async function completeCorporateManagerOnboarding(
     },
   );
   if (!res.ok) {
-    throw new Error(await parseApiError(res, 'Não foi possível concluir o cadastro.'));
+    const payload = await parseApiErrorPayload(res, 'Não foi possível concluir o cadastro.');
+    throw new CorporateOnboardingCompleteError(payload.message, payload.code);
   }
   return res.json() as Promise<CorporateOnboardingCompleteResult>;
 }
